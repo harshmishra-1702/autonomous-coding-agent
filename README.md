@@ -30,12 +30,15 @@ Tools: `run_command`, `read_file`, `write_file`, `edit_file`, `list_dir`, `delet
 
 Tested on Windows with Docker Desktop. You need Python 3.11+, Docker running, and a free [Groq](https://console.groq.com) API key. A Google AI Studio key is optional and enables the fallback.
 
+Exact versions that passed all tests are pinned in `requirements-lock.txt` (generated on Windows): use `pip install -r requirements-lock.txt` to reproduce them.
+
 ```powershell
 git clone https://github.com/harshmishra-1702/autonomous-coding-agent.git
 cd autonomous-coding-agent
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
+
 copy .env.example .env
 ```
 

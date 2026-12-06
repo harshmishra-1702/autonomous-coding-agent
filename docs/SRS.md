@@ -4,11 +4,11 @@
 
 | | |
 |---|---|
-| **Document version** | 1.0 (Draft) |
-| **Date** | 2026-10-04 |
+| **Document version** | 1.1 |
+| **Date** | 2026-12-06 |
 | **Author** | Harsh |
 | **Repository** | `harshmishra-1702/autonomous-coding-agent` |
-| **Status** | In development |
+| **Status** | Implemented |
 
 ---
 
@@ -52,7 +52,7 @@ A standalone, locally run Python application. The only external dependency at ru
 ### 2.2 Product Functions (summary)
 - Interpret a natural-language engineering task
 - Plan and choose actions iteratively (Reason, Act, Observe)
-- Read and write files and run terminal commands through custom tools
+- Read, write, and edit files and run terminal commands through custom tools
 - Execute all code safely in a sandbox
 - Keep the LLM context within token limits
 
@@ -87,8 +87,9 @@ flowchart LR
 | Hardware | Dell XPS 13 9370 | Host for local orchestration |
 | Language | Python 3.11+ | Primary runtime |
 | Containerization | Docker (Python Docker SDK) | Ephemeral execution sandbox |
-| Orchestration | LangChain / LangGraph | ReAct loop and workflow management |
+| Orchestration | LangGraph | ReAct loop and workflow management |
 | LLM Inference | Groq API (fallback: Google AI Studio) | Cloud reasoning engine |
+| Testing | pytest | Unit tests and an evaluation suite |
 | Version Control | Git and GitHub | Source management and progress tracking |
 
 ---
@@ -97,15 +98,15 @@ flowchart LR
 
 | ID | Requirement | Priority |
 |---|---|---|
-| **FR-1** | **ReAct Loop.** The system shall implement a Reason-and-Act loop in which the LLM evaluates the task, selects a tool, observes the result, and repeats until it declares completion or a step limit is reached. | Must |
-| **FR-2** | **Task Input.** The system shall accept a high-level English instruction through a command-line interface. | Must |
-| **FR-3** | **Agent-Computer Interface (ACI).** The system shall provide custom tools designed for LLM consumption, with concise, structured outputs and clear error messages. Minimum set: `read_file`, `write_file`, `list_dir`, `run_command`. | Must |
+| **FR-1** | **ReAct Loop.** The system shall implement a Reason-and-Act loop in which the LLM evaluates the task, selects a tool, observes the result, and repeats until it declares completion or a step limit (default 15) is reached. | Must |
+| **FR-2** | **Task Input.** The system shall accept a high-level English instruction through a command-line interface (`python -m agent "task"`). | Must |
+| **FR-3** | **Agent-Computer Interface (ACI).** The system shall provide custom tools designed for LLM consumption, with concise, structured outputs and clear error messages. Implemented set: `read_file`, `write_file`, `edit_file`, `list_dir`, `run_command`, `delete_file`. | Must |
 | **FR-4** | **Secure Execution.** All agent-generated code and shell commands shall execute exclusively inside the isolated Docker sandbox, never on the host. | Must |
-| **FR-5** | **Sandbox Lifecycle.** The system shall create a fresh container per task and destroy it on completion, failure, or interruption and shall remove stale sandboxes left behind by killed runs at startup. | Must |
-| **FR-6** | **Memory Management.** The system shall manage context-window limits by truncating or summarizing lengthy terminal outputs before returning them to the LLM. | Must |
+| **FR-5** | **Sandbox Lifecycle.** The system shall create a fresh container per task and destroy it on completion, failure, or interruption, and shall remove stale sandboxes left behind by killed runs at startup. | Must |
+| **FR-6** | **Memory Management.** The system shall manage context-window limits by truncating each lengthy tool output and compacting the oldest tool outputs in the history when it exceeds a size budget. LLM summarization was evaluated and not implemented. | Must |
 | **FR-7** | **Self-Debugging.** On a failed command or test, the agent shall read the error output and attempt a corrective action. | Must |
-| **FR-8** | **LLM Fallback.** If the primary provider (Groq) fails or is rate-limited, the system shall fall back to Google AI Studio. | Should |
-| **FR-9** | **Run Logging.** The system shall record each Reason, Act, and Observation step for review and debugging. | Should |
+| **FR-8** | **LLM Fallback.** If the primary provider (Groq) fails or is rate-limited, the system shall retry with backoff and then fall back to Google AI Studio, keeping the tool-call history valid across the switch. | Should |
+| **FR-9** | **Run Logging.** The system shall record each Reason, Act, and Observation step to a per-run JSON Lines log for review and debugging. | Should |
 
 ---
 
@@ -116,11 +117,11 @@ flowchart LR
 | **NFR-1** | Security | The sandbox shall run with restricted resources (CPU, memory, process count), no Linux capabilities, and no privilege escalation, and shall not mount host directories other than a dedicated workspace folder. |
 | **NFR-2** | Security | Network access inside the sandbox shall be disabled by default and enabled only when explicitly configured. |
 | **NFR-3** | Security | API keys shall be loaded from environment variables and never committed to version control. |
-| **NFR-4** | Reliability | Every command execution shall enforce a timeout; the loop shall enforce a maximum step count. |
+| **NFR-4** | Reliability | Every command execution shall enforce a timeout (capped at 120 seconds); the loop shall enforce a maximum step count and shall stop when the agent repeats an identical failing call three times. |
 | **NFR-5** | Cost | The system shall operate using free-tier services only. |
 | **NFR-6** | Performance | Orchestration overhead on the host shall remain CPU-light so the system runs on a GPU-less laptop. |
-| **NFR-7** | Maintainability | Code shall be modular (LLM client, sandbox, tools, agent loop) with unit tests for tools and sandbox. |
-| **NFR-8** | Portability | The system shall run on any host with Python 3.11+ and Docker installed. |
+| **NFR-7** | Maintainability | Code shall be modular (LLM client, sandbox, tools, agent loop) with unit tests for the tools, sandbox, loop, and LLM layer, plus a 10-task evaluation suite. |
+| **NFR-8** | Portability | The system shall run on any host with Python 3.11+ and Docker installed. Verified on Windows with Docker Desktop only. |
 
 ---
 
@@ -142,11 +143,12 @@ flowchart LR
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Free-tier rate limits | Agent stalls mid-task | Provider fallback (FR-8), retry with backoff |
-| LLM loops without progress | Wasted tokens and time | Step limit and repeated-action detection (NFR-4) |
+| Free-tier rate limits | Agent stalls mid-task | Retry with backoff, provider fallback (FR-8) |
+| LLM loops without progress | Wasted tokens and time | Step limit, repeat detection, and a budget warning two steps before the limit (NFR-4) |
 | Generated code damages host | Data loss | Sandbox isolation and restricted mounts (FR-4, NFR-1) |
-| Large outputs overflow context | Failed LLM calls | Truncation and summarization (FR-6) |
-| Docker unavailable or misconfigured | Agent cannot run | Startup health check with a clear error message |
+| Large outputs overflow context | Failed LLM calls | Truncation and history compaction (FR-6) |
+| Docker unavailable or misconfigured | Agent cannot run | Docker errors surface immediately; Docker is listed as a prerequisite in the README |
+| Model or library drift over time | Setup or results change | Dependency lock file and the evaluation suite as a regression check |
 
 ---
 
@@ -160,19 +162,23 @@ The system is considered complete when, given an English task such as *"Write a 
 4. Executes everything inside Docker, with no host-side code execution.
 5. Terminates cleanly, destroys the container, and produces a step log.
 
+**Result:** recorded in [ACCEPTANCE.md](ACCEPTANCE.md).
+
 ---
 
 ## 10. Development Roadmap
 
-| Milestone | Target | Deliverable |
+| Milestone | Delivered | Notes |
 |---|---|---|
 | M1 Foundation | Days 1-2 | Repository, LLM call, Docker verified |
-| M2 Sandbox | Days 3-5 | Sandbox class with start, exec, timeout, stop |
-| M3 ACI Tools | Days 6-8 | File and command tools |
-| M4 ReAct Loop | Days 9-12 | Working agent loop |
-| M5 Memory | Days 13-14 | Output truncation and summarization |
-| M6 LangGraph | Days 15-17 | Port to LangGraph, provider fallback |
-| M7 Polish | Days 18-21 | CLI, demo task, documentation |
+| M2 Sandbox | Days 2-3 | Sandbox class with start, exec, timeout, stop |
+| M3 ACI Tools | Days 3-12 | File and command tools, `edit_file` added on day 12 |
+| M4 ReAct Loop | Days 4-6 | Working loop, loop detection, run logs |
+| M5 Memory | Day 8 | Output truncation and history compaction |
+| M6 LangGraph | Days 9-11 | Provider fallback, LangGraph port |
+| M7 Polish | Days 18-19 | README, documentation sync, acceptance run |
+
+Beyond the original plan: a 10-task evaluation suite, a trajectory report, and sandbox hardening.
 
 ---
 

@@ -77,3 +77,21 @@ Run with `python -m evals.run_evals --runs 3`. Each task is checked by running t
 - Result: fix_failing_test went to 3/3 in two separate targeted runs (6/6 total) at 26 to 28s average (earlier full runs: 2/3 at 49 to 85s).
 - Caveat: these are targeted runs of a single task. A full re-run is needed for a new overall baseline.
 - Tooling: `python -m evals.report <run folder>` prints any run as one line per step. Failed runs and runs that hit the step limit now print it automatically.
+
+## Full baseline (Day 18)
+
+- Score: 30/30 (10 tasks, 3 runs each)
+- Models: Groq openai/gpt-oss-20b, fallback Google gemini-3.8-flash
+
+| Task | Passed | Avg time |
+|---|---|---|
+| fizzbuzz | 3/3 | 8s |
+| stdin_sum | 3/3 | 8s |
+| fix_bug | 3/3 | 24s |
+| small_edit | 3/3 | 17s |
+| add_with_test | 3/3 | 19s |
+| fix_failing_test | 3/3 | 54s |
+| rename_across_files | 3/3 | 50s |
+| csv_total | 3/3 | 22s |
+| distinct_words | 3/3 | 28s |
+| edit_similar_lines | 3/3 | 17s |

@@ -16,3 +16,4 @@
 - Day 16: Tool path fix and step budget
 - Day 17: Run trajectory report
 - Day 18: README with diagram, results and quick start
+- Day 19: Docs sync, acceptance run, pinned dependencies
