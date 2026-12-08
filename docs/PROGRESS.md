@@ -17,3 +17,4 @@
 - Day 17: Run trajectory report
 - Day 18: README with diagram, results and quick start
 - Day 19: Docs sync, acceptance run, pinned dependencies
+- Day 20: Demo GIF and v1.0 release

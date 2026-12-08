@@ -176,7 +176,7 @@ The system is considered complete when, given an English task such as *"Write a 
 | M4 ReAct Loop | Days 4-6 | Working loop, loop detection, run logs |
 | M5 Memory | Day 8 | Output truncation and history compaction |
 | M6 LangGraph | Days 9-11 | Provider fallback, LangGraph port |
-| M7 Polish | Days 18-19 | README, documentation sync, acceptance run |
+| M7 Polish | Days 18-20 | README, documentation sync, acceptance run, demo recording, v1.0 release |
 
 Beyond the original plan: a 10-task evaluation suite, a trajectory report, and sandbox hardening.
 

@@ -4,6 +4,10 @@ Give it a task in plain English. It writes code, runs it in a locked-down Docker
 
 Built around a ReAct (Reason, Act, Observe) loop on LangGraph, with free-tier cloud LLMs (Groq, with Google AI Studio as fallback), so it runs on a laptop with no GPU and no paid services.
 
+![Demo: the agent finds and fixes two bugs](docs/assets/demo.gif)
+
+The agent runs a failing test, reads the code, fixes two bugs with `edit_file`, and re-runs until the test passes.
+
 ## How it works
 
 ```mermaid
@@ -114,6 +118,7 @@ Details and history are in [docs/EVALS.md](docs/EVALS.md). The reports helped fi
 - The sandbox has no network and no pytest or pip installs, so tasks that need extra packages will not work.
 - The eval suite is small (10 tasks).
 - The sandbox hardening reduces risk but is not a security audit.
+- The 10 evaluation tasks were used to guide development, so the score is a best case, not a measure of general performance.
 
 ## Project map
 
