@@ -18,3 +18,4 @@
 - Day 18: README with diagram, results and quick start
 - Day 19: Docs sync, acceptance run, pinned dependencies
 - Day 20: Demo GIF and v1.0 release
+- Day 21: Held-out evaluation on 5 unseen tasks

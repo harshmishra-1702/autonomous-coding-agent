@@ -118,7 +118,7 @@ Details and history are in [docs/EVALS.md](docs/EVALS.md). The reports helped fi
 - The sandbox has no network and no pytest or pip installs, so tasks that need extra packages will not work.
 - The eval suite is small (10 tasks).
 - The sandbox hardening reduces risk but is not a security audit.
-- The 10 evaluation tasks were used to guide development, so the score is a best case, not a measure of general performance.
+- The 10 main evaluation tasks guided development, so 30/30 is a best case. On 5 held-out tasks written afterwards, the agent scored 14/15 (see docs/EVALS.md).
 
 ## Project map
 

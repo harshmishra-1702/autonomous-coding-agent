@@ -95,3 +95,21 @@ Run with `python -m evals.run_evals --runs 3`. Each task is checked by running t
 | csv_total | 3/3 | 22s |
 | distinct_words | 3/3 | 28s |
 | edit_similar_lines | 3/3 | 17s |
+
+
+## Held-out check (Day 21)
+
+Five tasks written after development finished and never used to tune the agent: json_summary, off_by_one, stack_class, merge_csv, cli_args. Run with `python -m evals.run_evals --set heldout --runs 3`.
+
+- Score: 14/15 (main suite: 30/30)
+- Note: the tasks were written after seeing the agent's behavior, so they are not perfectly blind, but no change was made to the agent in response to them.
+
+| Task | Passed | Avg time |
+|---|---|---|
+| json_summary | 2/3 | 6s |
+| off_by_one | 3/3 | 26s |
+| stack_class | 3/3 | 28s |
+| merge_csv | 3/3 | 48s |
+| cli_args | 3/3 | 12s |
+
+- Failure: json_summary run 2 printed totals as floats (for example bob: 45.0) instead of whole numbers. The agent's logic was correct, but the task did not specify the number format. Counted as a failure and left as is.

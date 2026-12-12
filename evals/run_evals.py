@@ -1,6 +1,7 @@
 import argparse, contextlib, io, os, shutil, time
 from agent.graph import run_agent_graph
 from agent.sandbox import Sandbox
+from evals.heldout import HELDOUT
 from evals.report import load, summarize
 
 CALC_TEST = ("from calc import add, is_even\n"
@@ -90,10 +91,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("names", nargs="*", help="run only these tasks")
     ap.add_argument("--runs", type=int, default=1, help="runs per task")
+    ap.add_argument("--set", choices=["main", "heldout"], default="main", help="which task set")
     args = ap.parse_args()
+    tasks = HELDOUT if args.set == "heldout" else TASKS
     root = os.getcwd()
     rows = []
-    for t in TASKS:
+    for t in tasks:
         if args.names and t["name"] not in args.names:
             continue
         results = [run_task(t, root, i) for i in range(1, args.runs + 1)]
