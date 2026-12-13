@@ -133,6 +133,8 @@ agent/
 evals/          evaluation suite and trajectory report
 tests/          unit tests (fake LLM, real Docker for the sandbox)
 docs/           SRS, roadmap, progress log, eval results
+
+A write-up of the design decisions and lessons is in [docs/CASE_STUDY.md](docs/CASE_STUDY.md).
 ```
 
 The full requirements are in [docs/SRS.md](docs/SRS.md). Licensed under the terms in [LICENSE](LICENSE).
