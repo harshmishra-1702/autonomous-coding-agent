@@ -1,5 +1,7 @@
 # Autonomous Coding Agent
 
+![tests](https://github.com/harshmishra-1702/autonomous-coding-agent/actions/workflows/tests.yml/badge.svg)
+
 Give it a task in plain English. It writes code, runs it in a locked-down Docker container, reads the errors, and fixes them until the task works.
 
 Built around a ReAct (Reason, Act, Observe) loop on LangGraph, with free-tier cloud LLMs (Groq, with Google AI Studio as fallback), so it runs on a laptop with no GPU and no paid services.
@@ -113,7 +115,7 @@ Details and history are in [docs/EVALS.md](docs/EVALS.md). The reports helped fi
 
 ## Limitations
 
-- Tested on Windows with Docker Desktop only.
+- End-to-end runs with a real LLM were done on Windows with Docker Desktop. The test suite (fake LLM, real Docker) also runs on Linux in CI.
 - Free-tier models vary from run to run, so results are pass rates, not guarantees, and free-tier rate limits apply.
 - The sandbox has no network and no pytest or pip installs, so tasks that need extra packages will not work.
 - The eval suite is small (10 tasks).

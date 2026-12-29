@@ -20,3 +20,4 @@
 - Day 20: Demo GIF and v1.0 release
 - Day 21: Held-out evaluation on 5 unseen tasks
 - Day 22: Portfolio write-up (case study, post, resume bullets)
+- Day 23: CI workflow and Linux portability fix
